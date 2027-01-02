@@ -16,7 +16,7 @@ Open a PGN or a ChessBinder study. Follow the moves with the arrow keys, explore
 
 Record your analysis before or after a move. Add variations, evaluations and diagrams, then send a position or the whole game to ChessMarkdown.
 
-![ChessAnnotator showing a marked position and the matching lesson preview](docs/screenshots/annotator.png)
+![ChessAnnotator showing the board, move tree and comment editor side by side](docs/screenshots/annotator.png)
 
 ## [ChessMarkdown](https://baldarsilveraxe.github.io/chessbinder/#markdown)
 
@@ -110,6 +110,16 @@ ChessAnnotator automatically marks the last mainline move when importing a compl
 Play on from the marked position to add analysis. The heading appears only when there are further moves. Continue annotating, adding diagrams or exploring alternatives as usual. In ChessViewer, End stops at the result when approaching from the played game. Step forward to enter the continuation.
 
 Save **ChessBinder PGN study (.cbpgn)** to keep everything together. Both raw and annotated PGN stop at the result, including the PGN block inside a project. The project stores the continuation separately with its starting FEN. ChessMarkdown and print include it as an indented line with variation diagram references. Removing the marker makes those moves part of PGN again. Use version 1.2.0 or newer to edit projects containing continuations.
+
+## ChessAnnotator workspace
+
+**Annotate** opens by default. On desktop the board, move tree and comment editor share the full width. Narrow screens stack the panels. Switch views with the tabs below the menu or use the arrow keys, Home and End while a tab has focus.
+
+- **Preview** renders the current game for publishing.
+- **CBPGN Source** shows the complete read-only study saved by Save Study, including all games and diagram markers.
+- **Annotated PGN** includes comments, annotations and variations. **Raw PGN** shows the mainline without annotations. Both offer current-game and all-games output for collections.
+
+Use **Copy** or **Export** for publishing Markdown (.cbmd). Switching tabs keeps your place and lets engine review continue.
 
 ## Hint
 

@@ -118,7 +118,75 @@
       </div>
     </header>
     <main class="workspace">
-      <section class="left" aria-label="PGN viewer and annotator">
+      <div class="workspace-header">
+        <div class="output-tabs" role="tablist" aria-label="ChessAnnotator workspace">
+          <button data-action="annotate" id="annotate-tab" class="active" role="tab"
+            aria-selected="true" aria-controls="annotate-panel">Annotate</button>
+          <button
+            data-action="preview"
+            id="preview-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="preview-scroll"
+            title="ChessMarkdown preview"
+          >
+            Preview
+          </button>
+          <button
+            data-action="source"
+            id="source-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="output-text"
+            title="Complete ChessBinder study (.cbpgn)"
+          >
+            CBPGN Source
+          </button>
+          <button
+            data-action="annotated"
+            id="annotated-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="output-text"
+          >
+            Annotated PGN
+          </button>
+          <button
+            data-action="raw"
+            id="raw-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="output-text"
+          >
+            Raw PGN
+          </button>
+        </div>
+        <div class="toolbar output-actions">
+          <details class="output-menu">
+            <summary>Copy</summary>
+            <div class="menu">
+              <button data-action="copy-md" data-current-label="ChessBinder Markdown">ChessBinder Markdown</button>
+              <button data-action="copy-pgn" data-current-label="Annotated PGN">Annotated PGN</button>
+              <button data-action="copy-raw-pgn" data-current-label="Raw PGN">Raw PGN</button>
+              <button data-action="copy-all-pgn" data-multi-only hidden>Annotated PGN — all games</button>
+              <button data-action="copy-all-raw-pgn" data-multi-only hidden>Raw PGN — all games</button>
+            </div>
+          </details>
+          <details class="output-menu">
+            <summary>Export</summary>
+            <div class="menu file-panel">
+              <button type="button" data-action="save-md" data-current-label="ChessBinder Markdown" data-ext=".cbmd">ChessBinder Markdown</button>
+              <button type="button" data-action="save-pgn" data-current-label="Annotated PGN" data-ext=".pgn">Annotated PGN</button>
+              <button type="button" data-action="save-raw-pgn" data-current-label="Raw PGN" data-ext=".pgn">Raw PGN</button>
+              <button type="button" data-action="save-all-pgn" data-multi-only hidden data-ext=".pgn">Annotated PGN — all games</button>
+              <button type="button" data-action="save-all-raw-pgn" data-multi-only hidden data-ext=".pgn">Raw PGN — all games</button>
+              <button type="button" data-action="save-pdf" data-current-label="Print / PDF" data-ext=".pdf">Print / PDF</button>
+            </div>
+          </details>
+          <button class="save-study" data-action="save-project" title="Save the entire study (.cbpgn)">Save Study</button>
+        </div>
+      </div>
+      <section id="annotate-panel" role="tabpanel" aria-labelledby="annotate-tab" class="left">
         <aside id="recovery-panel" class="recovery-panel" role="alert" hidden>
           <strong>Browser autosave protection</strong>
           <p id="recovery-message"></p>
@@ -177,195 +245,126 @@
             <div class="stockfish-progress" id="review-progress" hidden></div>
             <div id="tree" class="tree"></div>
           </div>
-        </div>
-        <section class="annotation">
-          <div class="section-title">
-            <div class="move-heading">
-              <span id="selected-label">Starting position</span>
-              <button type="button" id="hint" disabled>Hint ↩</button>
-              <button type="button" id="hint-result" hidden></button>
-              <span id="hint-message" role="status"></span>
-              <span id="hint-context"></span>
+          <section class="annotation">
+            <div class="section-title">
+              <div class="move-heading">
+                <span id="selected-label">Starting position</span>
+                <button type="button" id="hint" disabled>Hint ↩</button>
+                <button type="button" id="hint-result" hidden></button>
+                <span id="hint-message" role="status"></span>
+                <span id="hint-context"></span>
+              </div>
+              <div class="toolbar">
+                <button data-action="promote" id="promote">Promote line</button
+                ><button
+                  data-action="delete-line"
+                  id="delete-line"
+                  class="danger"
+                >
+                  Delete line
+                </button>
+                <button
+                  id="copy-fen"
+                  data-action="copy-fen"
+                  title="Copy the current position as FEN"
+                >Copy FEN</button>
+              </div>
+            </div>
+            <div class="annotation-glyphs">
+              <div
+                class="glyphs"
+                id="quality"
+                role="group"
+                aria-label="Move evaluations"
+              ></div>
+              <div
+                class="glyphs"
+                id="evaluation"
+                role="group"
+                aria-label="Position evaluations"
+              ></div>
+              <div class="diagram-actions">
+                <button
+                  class="primary"
+                  data-action="diagram"
+                  id="diagram-button"
+                  title="Insert a diagram at the selected position"
+                >＋ Insert diagram (FEN)</button>
+                <button
+                  data-action="remove-diagram"
+                  id="remove-diagram"
+                  class="danger"
+                  title="Remove this position’s diagram marker"
+                  hidden
+                >Remove diagram</button>
+              </div>
             </div>
             <div class="toolbar">
-              <button data-action="promote" id="promote">Promote line</button
-              ><button
-                data-action="delete-line"
-                id="delete-line"
-                class="danger"
-              >
-                Delete line
-              </button>
-              <button
-                id="copy-fen"
-                data-action="copy-fen"
-                title="Copy the current position as FEN"
-              >Copy FEN</button>
+              <div id="annotations" popover></div
+              ><button data-action="add-nag">Annotations ▾</button
+              ><button data-action="clear-nags">Clear NAGs</button
+              ><span class="hint" id="current-nags"></span>
             </div>
-          </div>
-          <div class="annotation-glyphs">
-            <div
-              class="glyphs"
-              id="quality"
-              role="group"
-              aria-label="Move evaluations"
-            ></div>
-            <div
-              class="glyphs"
-              id="evaluation"
-              role="group"
-              aria-label="Position evaluations"
-            ></div>
-            <div class="diagram-actions">
-              <button
-                class="primary"
-                data-action="diagram"
-                id="diagram-button"
-                title="Insert a diagram at the selected position"
-              >＋ Insert diagram (FEN)</button>
-              <button
-                data-action="remove-diagram"
-                id="remove-diagram"
-                class="danger"
-                title="Remove this position’s diagram marker"
+            <section class="comment-editor" aria-label="Move comments">
+              <div class="comment-tabs" role="tablist" aria-label="Comment timing">
+                <button
+                  type="button"
+                  id="before-comment-tab"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="before-comment-panel"
+                  tabindex="-1"
+                >Before comment</button>
+                <button
+                  type="button"
+                  id="after-comment-tab"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="after-comment-panel"
+                >After comment</button>
+              </div>
+              <div
+                class="comment-panel"
+                id="before-comment-panel"
+                role="tabpanel"
+                aria-labelledby="before-comment-tab"
                 hidden
-              >Remove diagram</button>
-            </div>
-          </div>
-          <div class="toolbar">
-            <div id="annotations" popover></div
-            ><button data-action="add-nag">Annotations ▾</button
-            ><button data-action="clear-nags">Clear NAGs</button
-            ><span class="hint" id="current-nags"></span>
-          </div>
-          <section class="comment-editor" aria-label="Move comments">
-            <div class="comment-tabs" role="tablist" aria-label="Comment timing">
-              <button
-                type="button"
-                id="before-comment-tab"
-                role="tab"
-                aria-selected="false"
-                aria-controls="before-comment-panel"
-                tabindex="-1"
-              >Before comment</button>
-              <button
-                type="button"
-                id="after-comment-tab"
-                role="tab"
-                aria-selected="true"
-                aria-controls="after-comment-panel"
-              >After comment</button>
-            </div>
-            <div
-              class="comment-panel"
-              id="before-comment-panel"
-              role="tabpanel"
-              aria-labelledby="before-comment-tab"
-              hidden
-            >
-              <textarea
-                id="before"
-                aria-label="Comment before move"
-                spellcheck="true"
-                autocorrect="off"
-                rows="4"
-                placeholder="Plan, intention or context"
-              ></textarea>
-            </div>
-            <div
-              class="comment-panel"
-              id="after-comment-panel"
-              role="tabpanel"
-              aria-labelledby="after-comment-tab"
-            >
-              <div id="opening-note" hidden></div>
-              <textarea
-                id="after"
-                aria-label="Comment after move"
-                spellcheck="true"
-                autocorrect="off"
-                rows="4"
-                placeholder="Annotate this position"
-              ></textarea>
+              >
+                <textarea
+                  id="before"
+                  aria-label="Comment before move"
+                  spellcheck="true"
+                  autocorrect="off"
+                  rows="4"
+                  placeholder="Plan, intention or context"
+                ></textarea>
+              </div>
+              <div
+                class="comment-panel"
+                id="after-comment-panel"
+                role="tabpanel"
+                aria-labelledby="after-comment-tab"
+              >
+                <div id="opening-note" hidden></div>
+                <textarea
+                  id="after"
+                  aria-label="Comment after move"
+                  spellcheck="true"
+                  autocorrect="off"
+                  rows="4"
+                  placeholder="Annotate this position"
+                ></textarea>
+              </div>
+            </section>
+            <div class="hint">
+              Select a piece and its destination. Use arrow keys on the board, Enter or Space to select, and Escape to cancel.
+              Click a FEN marker in the move tree to edit its diagram.
             </div>
           </section>
-          <div class="hint">
-            Select a piece and its destination. Use arrow keys on the board, Enter or Space to select, and Escape to cancel.
-            Click a FEN marker in the move tree to edit its diagram.
-          </div>
-        </section>
-        <div class="status" id="status" role="status">Ready.</div>
+        </div>
       </section>
-      <section class="right" aria-label="Generated chess output">
+      <section hidden class="right" aria-label="Generated chess output">
         <section class="output">
-          <div class="heading output-heading">
-            <span>ChessMarkdown</span>
-            <div class="toolbar output-actions">
-              <details class="output-menu">
-                <summary>Copy</summary>
-                <div class="menu">
-                  <button data-action="copy-md" data-current-label="ChessBinder Markdown">ChessBinder Markdown</button>
-                  <button data-action="copy-pgn" data-current-label="Annotated PGN">Annotated PGN</button>
-                  <button data-action="copy-raw-pgn" data-current-label="Raw PGN">Raw PGN</button>
-                  <button data-action="copy-all-pgn" data-multi-only hidden>Annotated PGN — all games</button>
-                  <button data-action="copy-all-raw-pgn" data-multi-only hidden>Raw PGN — all games</button>
-                </div>
-              </details>
-              <details class="output-menu">
-                <summary>Export</summary>
-                <div class="menu file-panel">
-                  <button type="button" data-action="save-md" data-current-label="ChessBinder Markdown" data-ext=".cbmd">ChessBinder Markdown</button>
-                  <button type="button" data-action="save-pgn" data-current-label="Annotated PGN" data-ext=".pgn">Annotated PGN</button>
-                  <button type="button" data-action="save-raw-pgn" data-current-label="Raw PGN" data-ext=".pgn">Raw PGN</button>
-                  <button type="button" data-action="save-all-pgn" data-multi-only hidden data-ext=".pgn">Annotated PGN — all games</button>
-                  <button type="button" data-action="save-all-raw-pgn" data-multi-only hidden data-ext=".pgn">Raw PGN — all games</button>
-                  <button type="button" data-action="save-pdf" data-current-label="Print / PDF" data-ext=".pdf">Print / PDF</button>
-                </div>
-              </details>
-              <button class="save-study" data-action="save-project" title="Save the entire study (.cbpgn)">Save Study</button>
-            </div>
-          </div>
-          <div class="output-tabs" role="tablist" aria-label="Output format">
-            <button
-              data-action="preview"
-              class="active"
-              id="preview-tab"
-              role="tab"
-              aria-selected="true"
-              aria-controls="preview-scroll"
-              title="ChessMarkdown preview"
-            >
-              Preview
-            </button>
-            <button
-              data-action="source"
-              id="source-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="output-text"
-              title="ChessMarkdown source"
-            >
-              Source
-            </button>
-            <button
-              data-action="annotated"
-              id="annotated-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="output-text"
-            >
-              Annotated PGN
-            </button>
-            <button
-              data-action="raw"
-              id="raw-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="output-text"
-            >
-              Raw PGN
-            </button>
-          </div>
           <div id="pgn-scope-bar" class="pgn-scope-bar" hidden>
             <label for="pgn-scope">Show PGN:</label>
             <select id="pgn-scope">
@@ -394,6 +393,7 @@
           </div>
         </section>
       </section>
+      <div class="status" id="status" role="status">Ready.</div>
     </main>
     <article
       class="sheet print-sheet"

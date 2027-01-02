@@ -197,6 +197,9 @@ try {
         el.closest(".left").getBoundingClientRect().bottom);
     }), "Hint must leave the full comment box visible at 1366×657");
     await page.setViewportSize({ width: 1366, height: 768 });
+    assert.equal(await a.locator(".output-tabs .active").innerText(), "Annotate");
+    assert(await a.locator("#board").evaluate(el => el.offsetWidth > 350));
+    assert(await a.locator("#after").evaluate(el => el.offsetHeight > 120));
     const show = a.locator("#show-openings");
     const publish = a.locator("#export-openings");
     const note = a.locator("#opening-note");
@@ -211,10 +214,12 @@ try {
     );
     assert(await note.isVisible());
     assert.equal(await a.locator("#after").inputValue(), originalNote);
+    await a.locator("#preview-tab").click();
     assert.doesNotMatch(
       await a.locator("#preview").innerText(),
       /Accelerated London/,
     );
+    await optionsMenu.click();
     await publish.check();
     await show.uncheck();
     assert(!(await note.isVisible()));
@@ -235,6 +240,7 @@ try {
     assert((await a.locator("#preview .move-quote").count()) > 0);
     await publish.uncheck();
     await optionsMenu.click();
+    await a.locator("#annotate-tab").click();
     assert.equal(await a.locator("#after").inputValue(), originalNote);
     const square = (name) => a.locator('[data-square="' + name + '"]');
     const focused = (locator) =>
@@ -316,7 +322,9 @@ try {
       await action("import-paste");
       await a.locator("#paste-dialog").waitFor({ state: "hidden" });
       await action("annotated");
-      return a.locator("#output-text").textContent();
+      const output = await a.locator("#output-text").textContent();
+      await action("annotate");
+      return output;
     }
     await load(
       "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 c5 6. Qd3 Ne7 7. Nc3 b6 8. Be3 Nc6 9. O-O-O Be7 10. f4 O-O 11. Nd5 Bh4 12. g3 Bf6 13. g4 Bb7 14. Nxf6+ Qxf6 15. Qxd7 15... {Black is left with bad options.} Rab8 {After the rook move.} *",
@@ -406,6 +414,7 @@ try {
       await action(mode);
       assert.doesNotMatch(await a.locator("#output-text").textContent(), /e5/);
     }
+    await action("annotate");
     await action("headers");
     const tagsText = a.locator("#headers-text");
     await tagsText.fill((await tagsText.inputValue()).replace("1-0","1/2-1/2"));
@@ -413,10 +422,12 @@ try {
     assert.equal(await a.locator("#tree .game-end").innerText(), "½–½");
     await action("preview");
     assert.match(await a.locator("#preview").innerText(), /Had the game continued…/);
+    await action("annotate");
     await action("prev");
     await toggleResult();
     await action("annotated");
     assert.match(await a.locator("#output-text").textContent(), /e4 e5 1\/2-1\/2/);
+    await action("annotate");
     await action("undo");
     assert.equal(await a.locator("#tree .continuation").count(), 1);
     await toggleResult();
@@ -446,6 +457,7 @@ try {
       );
     }
     await followReference(a);
+    await action("annotate");
     await action("send-game");
     const m = page.frameLocator('iframe[title="ChessMarkdown — ChessBinder"]');
     await m.locator("#source").waitFor();
@@ -597,6 +609,13 @@ try {
     await after.fill("First note");
     await action("next-game");
     await after.fill("Second note");
+    await a.locator("#source-tab").click();
+    assert(await a.locator("#board").isHidden());
+    const study = await a.locator("#output-text").textContent();
+    assert.match(study, /First note/);
+    assert.match(study, /Second note/);
+    await a.locator("#source-tab").press("Home");
+    assert.equal(await after.inputValue(), "Second note");
     await action("previous-game");
     await action("undo");
     assert.equal(await a.locator("#game-select").inputValue(), "1");

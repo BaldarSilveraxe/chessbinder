@@ -100,7 +100,7 @@ let games = [],
   filename = "example",
   undo = [],
   redo = [],
-  previewMode = "preview",
+  previewMode = "annotate",
   commentMode = "after",
   diagramNode = null,
   options = { ...DEFAULT_OPTIONS };
@@ -384,6 +384,7 @@ function switchGame(index) {
   flushPending();
   captureActive();
   activateGame(index);
+  tabScroll.clear();
   render();
   $("output-text").scrollTop = $("preview-scroll").scrollTop = 0;
   queueAutosave();
@@ -668,24 +669,30 @@ function preparePrint() {
     link.removeAttribute("href");
   $("print-document").classList.toggle("two-columns", options.twoColumns);
 }
+const workspaceModes = ["annotate", "preview", "source", "annotated", "raw"];
+const tabScroll = new Map();
 function renderOutputMode() {
+  const editing = previewMode === "annotate";
+  $("annotate-panel").hidden = !editing;
+  document.querySelector(".right").hidden = editing;
   const isPreview = previewMode === "preview",
     out = $("output-text");
   $("preview-scroll").hidden = !isPreview;
   out.hidden = isPreview;
-  for (const mode of ["preview", "source", "annotated", "raw"]) {
+  for (const mode of workspaceModes) {
     const tab = $(mode + "-tab"),
       active = mode === previewMode;
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-selected", String(active));
     tab.tabIndex = active ? 0 : -1;
   }
+  if (editing) return;
   out.setAttribute("aria-labelledby", previewMode + "-tab");
   if (isPreview) ensurePreview();
   else {
     const text =
       previewMode === "source"
-        ? markdown()
+        ? projectMarkdown()
         : previewMode === "annotated"
           ? pgnScope === "all" && games.length > 1
             ? allPGN()
@@ -695,10 +702,6 @@ function renderOutputMode() {
             : rawPGN();
     if (out.textContent !== text) out.textContent = text;
   }
-  let count = 0;
-  walk(root, (n) => {
-    if (n.marker) count++;
-  });
   const isPGN = previewMode === "annotated" || previewMode === "raw";
   $("pgn-scope-bar").hidden = games.length < 2 || !isPGN;
   $("pgn-scope").value = pgnScope;
@@ -708,17 +711,20 @@ function renderOutputMode() {
           ? "All " + games.length + " games"
           : "Game " + (activeGame + 1) + " of " + games.length) + " · "
       : "";
-  $("output-info").textContent =
-    scopeLabel +
-    (previewMode === "raw"
+  const info = $("output-info");
+  if (previewMode === "source") {
+    info.textContent = "Complete study (.cbpgn) · " + games.length +
+      (games.length === 1 ? " game" : " games");
+  } else if (isPGN) {
+    info.textContent = scopeLabel + (previewMode === "raw"
       ? "Mainline only · no comments, NAGs or variations"
-      : previewMode === "annotated"
-        ? "Comments, NAGs and variations · no diagram markers"
-        : count +
-          " diagram" +
-          (count === 1 ? "" : "s") +
-          " · " +
-          (isPreview ? "ChessMarkdown preview" : "ChessMarkdown source"));
+      : "Comments, NAGs and variations · no diagram markers");
+  } else {
+    let count = 0;
+    walk(root, n => { if (n.marker) count++; });
+    info.textContent = scopeLabel + count +
+      (count === 1 ? " diagram" : " diagrams") + " · ChessMarkdown preview";
+  }
 }
 function savePDF() {
   preparePrint();
@@ -1213,15 +1219,18 @@ function action(a) {
       return copy(fence("chess", diagramBlock(selected)), "Chess diagram");
     case "copy-md":
       return copy(markdown(), "ChessMarkdown");
+    case "annotate":
     case "preview":
     case "source":
     case "annotated":
-    case "raw":
+    case "raw": {
+      const panel = mode => $($(mode + "-tab").getAttribute("aria-controls"));
+      tabScroll.set(previewMode, panel(previewMode).scrollTop);
       previewMode = a;
       renderOutputMode();
-      $("output-text").scrollTop = 0;
-      $("preview-scroll").scrollTop = 0;
+      panel(a).scrollTop = tabScroll.get(a) || 0;
       break;
+    }
     case "help":
       $("help-dialog").showModal();
       break;
@@ -1417,14 +1426,14 @@ $("pgn-scope").addEventListener("change", () => {
 });
 document.querySelector(".output-tabs").addEventListener("keydown", (e) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-  let modes = ["preview", "source", "annotated", "raw"],
+  let modes = workspaceModes,
     idx = modes.indexOf(previewMode);
   idx =
     e.key === "Home"
       ? 0
       : e.key === "End"
-        ? 3
-        : (idx + (e.key === "ArrowLeft" ? 3 : 1)) % 4;
+        ? modes.length - 1
+        : (idx + (e.key === "ArrowLeft" ? modes.length - 1 : 1)) % modes.length;
   e.preventDefault();
   e.stopPropagation();
   action(modes[idx]);
@@ -1450,7 +1459,7 @@ document.addEventListener("keydown", (e) => {
   if (
     /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) ||
     e.target.isContentEditable ||
-    e.target.closest?.(".right")
+    previewMode !== "annotate"
   )
     return;
   let a = { ArrowLeft: "prev", ArrowRight: "next", Home: "first", End: "last" }[
